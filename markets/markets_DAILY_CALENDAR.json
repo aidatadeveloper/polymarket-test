@@ -1,0 +1,73 @@
+{
+  "generated_at": "2026-04-22T19:41:09.451242",
+  "page": "markets",
+  "entries": [
+    {
+      "trade_date": "2026-04-22",
+      "daily": "markets/HTML/202604/markets_20260422_2359.html",
+      "latest": "markets/HTML/202604/markets_20260422_2359.html",
+      "snapshots": [
+        {
+          "time": "0247",
+          "timestamp": "2026-04-22T02:47:00",
+          "path": "markets/HTML/202604/markets_20260422_0247.html",
+          "is_daily": false
+        },
+        {
+          "time": "0355",
+          "timestamp": "2026-04-22T03:55:00",
+          "path": "markets/HTML/202604/markets_20260422_0355.html",
+          "is_daily": false
+        },
+        {
+          "time": "1409",
+          "timestamp": "2026-04-22T14:09:00",
+          "path": "markets/HTML/202604/markets_20260422_1409.html",
+          "is_daily": false
+        },
+        {
+          "time": "1412",
+          "timestamp": "2026-04-22T14:12:00",
+          "path": "markets/HTML/202604/markets_20260422_1412.html",
+          "is_daily": false
+        },
+        {
+          "time": "1505",
+          "timestamp": "2026-04-22T15:05:00",
+          "path": "markets/HTML/202604/markets_20260422_1505.html",
+          "is_daily": false
+        },
+        {
+          "time": "1506",
+          "timestamp": "2026-04-22T15:06:00",
+          "path": "markets/HTML/202604/markets_20260422_1506.html",
+          "is_daily": false
+        },
+        {
+          "time": "1617",
+          "timestamp": "2026-04-22T16:17:00",
+          "path": "markets/HTML/202604/markets_20260422_1617.html",
+          "is_daily": false
+        },
+        {
+          "time": "1824",
+          "timestamp": "2026-04-22T18:24:00",
+          "path": "markets/HTML/202604/markets_20260422_1824.html",
+          "is_daily": false
+        },
+        {
+          "time": "1941",
+          "timestamp": "2026-04-22T19:41:00",
+          "path": "markets/HTML/202604/markets_20260422_1941.html",
+          "is_daily": false
+        },
+        {
+          "time": "2359",
+          "timestamp": "2026-04-22T23:59:00",
+          "path": "markets/HTML/202604/markets_20260422_2359.html",
+          "is_daily": true
+        }
+      ]
+    }
+  ]
+}

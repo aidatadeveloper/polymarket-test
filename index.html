@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polymarket Database - Prediction Market Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .content {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ==================== HEADER ==================== */
+        header {
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .logo-icon {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #0f0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #0f0;
+        }
+
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 10px;
+            background: rgba(0, 20, 0, 0.95);
+            border: 1px solid rgba(0, 255, 0, 0.3);
+            border-radius: 4px;
+            min-width: 200px;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 8px 16px rgba(0, 255, 0, 0.2);
+        }
+
+        .dropdown.active {
+            display: block;
+        }
+
+        .dropdown a {
+            display: block;
+            padding: 12px 20px;
+            color: #0f0;
+            text-decoration: none;
+            font-size: 16px;
+            transition: all 0.3s;
+            border-bottom: 1px solid rgba(0, 255, 0, 0.1);
+        }
+
+        .dropdown a:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown a:hover {
+            background: rgba(0, 255, 0, 0.1);
+            padding-left: 25px;
+        }
+
+        .apply-btn {
+            background: transparent;
+            border: 1px solid #0f0;
+            color: #0f0;
+            padding: 8px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .apply-btn:hover {
+            background: #0f0;
+            color: #000;
+        }
+
+        /* Header Right - Version Badge + Smart Nav (matches optionsdatabase.com pattern) */
+        .header-right { display: flex; align-items: center; gap: 12px; }
+        .header-version {
+            font-size: 12px;
+            color: rgba(0, 255, 0, 0.5);
+            font-family: monospace;
+            letter-spacing: 0.5px;
+            transition: color 0.3s;
+        }
+        .header-version:hover {
+            color: #0f0;
+            text-shadow: 0 0 8px rgba(0, 255, 0, 0.5);
+        }
+
+        /* Trade Date Block (matches earnings_latest.html pattern) */
+        .trade-date-display { text-align: center; padding: 15px 0; margin-bottom: 10px; position: relative; }
+        .trade-date-display::before,
+        .trade-date-display::after {
+            content: ''; position: absolute; left: 50%; transform: translateX(-50%);
+            width: 100vw; height: 1px; background: rgba(0, 255, 0, 0.3);
+        }
+        .trade-date-display::before { top: 0; }
+        .trade-date-display::after { bottom: 0; }
+        .trade-date-line {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 18px; color: #fff; font-weight: 400;
+        }
+        .trade-data-subline {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 12px; color: rgba(255, 255, 255, 0.6); font-weight: 300;
+            margin-top: 2px;
+        }
+
+        /* ==================== MAIN / HERO ==================== */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 72px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 0 5px #0f0,
+                         0 0 15px #0f0,
+                         0 0 25px rgba(0, 255, 0, 0.5);
+        }
+
+        .tagline {
+            font-family: 'Orbitron', monospace;
+            font-size: 20px;
+            font-weight: 400;
+            margin-bottom: 60px;
+            color: #0f0;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 0;
+            max-width: 600px;
+            width: 100%;
+            margin-bottom: 80px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 16px 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-right: none;
+            border-radius: 4px 0 0 4px;
+            color: #fff;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .search-input:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(15, 255, 15, 0.3);
+        }
+
+        .search-btn {
+            padding: 16px 32px;
+            background: #0f0;
+            color: #000;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #0c0;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+        }
+
+        .features-section {
+            display: flex;
+            gap: 60px;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        .feature {
+            flex: 1;
+            text-align: center;
+            background: rgba(0, 15, 0, 0.85);
+            border: 1px solid rgba(0, 255, 0, 0.4);
+            padding: 30px 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+
+        .feature:hover {
+            background: rgba(0, 25, 0, 0.9);
+            border-color: rgba(0, 255, 0, 0.6);
+            transform: translateY(-5px);
+        }
+
+        .feature h2 {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-size: 24px;
+            font-weight: 400;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+
+        .feature p {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 36px;
+                letter-spacing: 4px;
+            }
+
+            .tagline {
+                font-size: 14px;
+                letter-spacing: 2px;
+            }
+
+            .features-section {
+                flex-direction: column;
+                gap: 40px;
+            }
+
+            .search-container {
+                flex-direction: column;
+            }
+
+            .search-input {
+                border-right: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 4px 4px 0 0;
+            }
+
+            .search-btn {
+                border-radius: 0 0 4px 4px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix-canvas"></canvas>
+
+    <div class="content">
+        <header>
+            <div class="logo" onclick="toggleMenu()">
+                <div class="logo-icon">&#x29BD;</div>
+                <span>Menu</span>
+                <div class="dropdown" id="menuDropdown">
+                    <a href="index.html">Home</a>
+                    <a href="whales.html">Whale Tracker</a>
+                    <a href="markets.html">Markets</a>
+                    <a href="leaderboard.html">Leaderboard</a>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="header-version" id="headerVersion">v1</span>
+                <button class="apply-btn">Login</button>
+            </div>
+        </header>
+
+        <main>
+            <h1>Polymarket Database</h1>
+            <p class="tagline">Prediction Market Intelligence</p>
+
+            <div class="trade-date-display">
+                <div class="trade-date-line" id="tradeDateText">—</div>
+                <div class="trade-data-subline" id="tradeDataText"></div>
+            </div>
+
+            <div class="search-container">
+                <input type="text" class="search-input" placeholder="Search Markets (Iran, Bitcoin, S&P 500...)">
+                <button class="search-btn">Search</button>
+            </div>
+
+            <div class="features-section">
+                <a href="whales.html" class="feature">
+                    <h2>Whale Tracker</h2>
+                    <p>Real-time monitoring of 38+ whale accounts. Track the Iran insider cluster, big bets, and P&L across all markets.</p>
+                </a>
+                <a href="markets.html" class="feature">
+                    <h2>Markets</h2>
+                    <p>Discover trending prediction markets across politics, crypto, geopolitics, and finance. Live prices and volume data.</p>
+                </a>
+                <a href="leaderboard.html" class="feature">
+                    <h2>Leaderboard</h2>
+                    <p>Track top traders by P&L and volume. Daily snapshots across all categories. Find the sharpest bettors on Polymarket.</p>
+                </a>
+            </div>
+        </main>
+
+        <footer style="position: fixed; bottom: 10px; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 0 15px; font-size: 11px; color: rgba(0, 255, 0, 0.4); font-family: 'Orbitron', monospace; z-index: 10;">
+            <span>&copy; 2026 Polymarket Database. All rights reserved.</span>
+            <span id="version-display">v1.00</span>
+        </footer>
+    </div>
+
+    <script>
+        // ==================== MATRIX RAIN EFFECT ====================
+        // Identical technique to optionsdatabase.com: individual characters
+        // from prediction market terms fall as a matrix rain cascade.
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Prediction market terms (equivalent to stock tickers)
+        const terms = [
+            // Outcomes
+            "YES", "NO", "BUY", "SELL", "WIN", "LOSE", "TRUE", "FALSE",
+            // Geopolitics
+            "IRAN", "ISRAEL", "WAR", "PEACE", "CEASEFIRE", "STRIKE", "CHINA", "RUSSIA", "UKRAINE", "NATO",
+            // Finance
+            "BTC", "ETH", "SPY", "QQQ", "OIL", "GOLD", "FED", "CPI", "GDP", "RATE",
+            // Politics
+            "TRUMP", "POTUS", "SENATE", "SCOTUS", "VOTE", "POLLS", "DEM", "GOP",
+            // Markets
+            "WHALE", "INSIDER", "ALERT", "TRADE", "HEDGE", "ODDS", "RISK", "EDGE",
+            // Prices
+            "$100K", "$50K", "$10K", "$1M", "0.95", "0.50", "0.05", "0.99", "0.01",
+            // Crypto
+            "DOGE", "SOL", "MATIC", "USDC", "DEFI", "NFT", "WEB3",
+        ];
+
+        // Break all terms into individual characters with spacing
+        const allChars = [];
+        terms.forEach(term => {
+            allChars.push(...term.split(''), ' ', ' ');
+        });
+
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+
+        // Array to track the y-position of each column
+        const drops = [];
+        for (let i = 0; i < columns; i++) {
+            drops[i] = Math.random() * -100;
+        }
+
+        // Draw the matrix
+        function draw() {
+            // Semi-transparent black rectangle creates the fade trail effect
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Bright green characters
+            ctx.fillStyle = '#0f0';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = allChars[Math.floor(Math.random() * allChars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        // Run the animation at ~28fps (same as optionsdatabase.com)
+        setInterval(draw, 35);
+
+        // ==================== SEARCH ====================
+        const searchBtn = document.querySelector('.search-btn');
+        const searchInput = document.querySelector('.search-input');
+
+        searchBtn.addEventListener('click', () => {
+            const query = searchInput.value.trim();
+            if (query) {
+                window.location.href = 'markets.html?q=' + encodeURIComponent(query);
+            }
+        });
+
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                searchBtn.click();
+            }
+        });
+
+        // ==================== TRADE DATE HEADER ====================
+        (function() {
+            const now = new Date();
+            const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+            const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+            const version = 'v1';  // Kept in sync with VERSION.txt
+            const dateLine = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()} ${version}`;
+            const mdy = `${now.getMonth()+1}/${now.getDate()}/${now.getFullYear()}`;
+            document.getElementById('tradeDateText').textContent = dateLine;
+            document.getElementById('tradeDataText').textContent = `(Trading data from ${mdy})`;
+        })();
+
+        // ==================== DROPDOWN MENU ====================
+        function toggleMenu() {
+            const dropdown = document.getElementById('menuDropdown');
+            dropdown.classList.toggle('active');
+        }
+
+        document.addEventListener('click', (e) => {
+            const logo = document.querySelector('.logo');
+            const dropdown = document.getElementById('menuDropdown');
+            if (!logo.contains(e.target)) {
+                dropdown.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>
